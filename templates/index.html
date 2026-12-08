@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080604">
+<title>GX9 MODZ • Live Indexer &amp; Control Center</title>
+<link rel="icon" href="https://i.postimg.cc/4xQXKgGH/file-000000002c2881fabf38eb5455280413.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+:root{
+  --bg:#080604;--panel:#140e07;--panel2:#0d0905;--line:#5b3e1c;--line2:#8a5b20;
+  --text:#fff4dc;--dim:#d6c5a6;--muted:#9f8966;--gold:#f8c64e;--gold2:#ffe7a2;--amber:#d88a20;
+  --green:#34d399;--cyan:#4bd8d0;--red:#ff5a5f;
+  --logo-url:url('https://i.postimg.cc/4xQXKgGH/file-000000002c2881fabf38eb5455280413.png');
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,sans-serif}
+
+/* Custom Mini Logo Cursor (Desktop only so touch & inputs stay smooth) */
+@media (pointer:fine){
+  body,a,button,.btn,.ftab,.account,.gi-card,.stat{cursor:none}
+  input,textarea,select{cursor:text}
+  #rex-cursor{
+    position:fixed;left:0;top:0;width:24px;height:24px;border-radius:50%;
+    background:var(--logo-url) center/cover no-repeat;
+    border:1.5px solid var(--gold);
+    box-shadow:0 0 12px rgba(248,198,78,.65),0 0 22px rgba(216,138,32,.45);
+    pointer-events:none;z-index:99999;opacity:0;
+    transform:translate(-50%,-50%) scale(1);
+    transition:width .16s ease,height .16s ease,border-color .16s ease,box-shadow .16s ease,opacity .2s ease;
+    will-change:transform;
+  }
+  #rex-cursor.visible{opacity:1}
+  #rex-cursor.hovering{
+    width:32px;height:32px;border-color:var(--gold2);
+    box-shadow:0 0 16px rgba(255,231,162,.9),0 0 28px rgba(75,216,208,.45);
+  }
+  #rex-cursor.clicking{
+    width:20px;height:20px;border-color:var(--cyan);
+    box-shadow:0 0 18px rgba(75,216,208,.95);
+  }
+}
+@media (pointer:coarse){
+  #rex-cursor{display:none}
+}
+
+body{
+  min-height:100vh;
+  background:radial-gradient(ellipse at 15% 0%,rgba(168,62,18,.28),transparent 42%),
+             radial-gradient(ellipse at 88% 12%,rgba(248,198,78,.1),transparent 38%),
+             var(--bg);
+  background-attachment:fixed;color:var(--text);font-size:13.5px;line-height:1.5;
+  animation:pageEnter .55s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes pageEnter{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+button,input,a{font:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 60px}
+
+/* Topbar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:18px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{
+  position:relative;width:52px;height:52px;border-radius:14px;border:2px solid var(--gold);
+  background:#080604;overflow:hidden;flex-shrink:0;
+  box-shadow:0 0 24px rgba(248,198,78,.32);
+  animation:logoFloat 3.4s ease-in-out infinite;
+  transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;
+}
+.logo:hover{transform:scale(1.07) rotate(-2deg);border-color:var(--gold2);box-shadow:0 0 32px rgba(248,198,78,.6)}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes logoFloat{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-3px)}
+}
+
+.brand-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.brand h1{font-family:Orbitron,sans-serif;font-size:18px;font-weight:900;letter-spacing:1px;color:var(--gold2)}
+.brand h1 span{color:var(--gold)}
+.live-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);color:var(--green);font:800 10px JetBrains Mono,monospace}
+.live-pill i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.85)}}
+.brand p{color:var(--dim);font-size:11.5px;margin-top:2px}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Animated Buttons */
+.btn{
+  position:relative;overflow:hidden;
+  border:1px solid var(--line2);border-radius:10px;background:#1c1209;color:var(--gold2);
+  padding:8px 13px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:7px;
+  text-decoration:none;transition:transform .18s cubic-bezier(.22,1,.36,1),border-color .18s,box-shadow .22s,background .18s;
+}
+.btn::after{
+  content:"";position:absolute;top:0;left:-120%;width:70%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,231,162,.28),transparent);
+  transform:skewX(-22deg);transition:left .48s ease;pointer-events:none;
+}
+.btn:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 18px rgba(248,198,78,.22)}
+.btn:hover::after{left:140%}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn.primary{background:linear-gradient(100deg,var(--gold2),var(--amber));color:#211103;border-color:#ffe6a1;font-weight:900;box-shadow:0 4px 16px rgba(216,138,32,.3)}
+.btn.primary:hover{box-shadow:0 8px 24px rgba(248,198,78,.45)}
+.btn.danger{color:#ff8b79;border-color:rgba(255,90,95,.4)}
+.btn.danger:hover{border-color:var(--red);box-shadow:0 6px 18px rgba(255,90,95,.22)}
+.btn.small{padding:6px 10px;font-size:11px;border-radius:8px}
+
+/* Overview Metrics */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat{
+  border:1px solid var(--line);border-radius:15px;padding:16px;
+  background:linear-gradient(155deg,#211408,#100b07);box-shadow:0 14px 32px rgba(0,0,0,.45);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.stat:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:0 18px 36px rgba(248,198,78,.14)}
+.stat .label{font-size:10px;text-transform:uppercase;letter-spacing:.9px;color:var(--dim);font-weight:800}
+.stat .value{font:900 25px/1.2 JetBrains Mono,monospace;color:var(--gold2);margin-top:6px}
+.stat .value.gold{color:var(--gold)}.stat .value.green{color:var(--green)}.stat .value.cyan{color:var(--cyan)}
+.stat .hint{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* Guild Analytics */
+.guild-analytics{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;margin-bottom:18px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:17px;background:linear-gradient(155deg,#201408,#100b07);box-shadow:0 16px 38px rgba(0,0,0,.45);min-width:0}
+.panel.gold-edge{border-color:var(--line2)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:13px;border-bottom:1px solid #493316}
+.panel-head h2{font-size:13px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:var(--gold2);display:flex;align-items:center;gap:8px}
+.panel-head h2 i{color:var(--gold)}
+
+.guild-indexer-list{display:grid;gap:10px}
+.gi-card{
+  border:1px solid var(--line);border-radius:13px;padding:13px;background:#0d0905;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.gi-card:hover{transform:translateY(-2px);border-color:var(--line2);box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.gi-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gi-left{display:flex;align-items:center;gap:11px}
+.gi-av{width:46px;height:46px;border-radius:11px;border:1.5px solid var(--gold);background:#080604;position:relative;overflow:hidden;flex-shrink:0}
+.gi-av img{width:100%;height:100%;object-fit:cover;display:block}
+.gi-av span{position:absolute;bottom:1px;right:1px;font:900 8px JetBrains Mono,monospace;padding:1px 4px;border-radius:4px;background:#000;color:var(--gold);border:1px solid var(--gold)}
+.gi-name{font-size:15px;font-weight:900;color:var(--gold2)}
+.gi-id{font:700 10.5px JetBrains Mono,monospace;color:var(--gold);margin-top:2px}
+.gi-meta{font-size:10px;color:var(--dim);margin-top:2px}
+.gi-right{text-align:right}
+.gi-glory-lbl{font-size:9px;text-transform:uppercase;color:var(--muted);font-weight:800}
+.gi-glory-val{font:900 18px JetBrains Mono,monospace;color:var(--gold)}
+.gi-glory-sub{font:700 10.5px JetBrains Mono,monospace;color:var(--green)}
+.gi-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:11px;padding-top:10px;border-top:1px solid #3a2711}
+.gi-num .k{font-size:9px;color:var(--muted);text-transform:uppercase;font-weight:800}
+.gi-num .v{font:800 12px JetBrains Mono,monospace;color:var(--text);margin-top:2px}
+
+/* Weekly Chart */
+.chart-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:11px}
+.ckpi{padding:9px 10px;border-radius:10px;background:#090604;border:1px solid #493316}
+.ckpi .l{font-size:9px;color:var(--muted);text-transform:uppercase;font-weight:800}
+.ckpi .v{font:900 14px JetBrains Mono,monospace;color:var(--text);margin-top:2px}
+.ckpi .v.up{color:var(--green)}.ckpi .v.gold{color:var(--gold)}
+.cbars{display:grid;gap:7px;margin-bottom:12px}
+.cbar-row{display:grid;grid-template-columns:92px 1fr 82px;align-items:center;gap:8px;font-size:10.5px}
+.cbar-row .lbl{color:var(--dim);font-weight:700}
+.cbar-track{height:8px;border-radius:99px;background:#090604;border:1px solid #493316;overflow:hidden}
+.cbar-fill{height:100%;border-radius:inherit;transition:width .45s ease}
+.cbar-row .val{text-align:right;font:700 11px JetBrains Mono,monospace;color:var(--text)}
+.chart-svg-box{background:#090604;border:1px solid #493316;border-radius:11px;padding:10px 10px 6px}
+.chart-svg-box svg{width:100%;height:112px;display:block}
+.chart-foot{display:flex;justify-content:space-between;font:700 9.5px JetBrains Mono,monospace;color:var(--muted);margin-top:4px}
+
+/* Accounts + Logs */
+.content{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.95fr);gap:14px}
+.filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ftab{
+  padding:5px 10px;border-radius:8px;background:#120b06;border:1px solid var(--line);
+  color:var(--dim);font-size:11px;font-weight:800;transition:all .16s ease;
+}
+.ftab:hover{border-color:var(--line2);color:var(--gold2);transform:translateY(-1px)}
+.ftab.active{background:rgba(248,198,78,.16);border-color:var(--gold);color:var(--gold2);box-shadow:0 0 12px rgba(248,198,78,.16)}
+.search{
+  width:min(220px,100%);background:#090604;border:1px solid var(--line2);border-radius:9px;
+  color:var(--text);padding:7px 11px;outline:none;font-size:12px;transition:border-color .18s,box-shadow .18s;
+}
+.search:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(248,198,78,.14)}
+.account-list{display:grid;gap:10px}
+.account{
+  border:1px solid var(--line);border-radius:13px;background:#0d0905;padding:13px;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.account:hover{transform:translateY(-2px);border-color:var(--line2);box-shadow:0 10px 24px rgba(0,0,0,.48)}
+.acc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.acc-name{font-size:14.5px;font-weight:900;color:var(--gold2)}
+.acc-sub{font:700 10.5px JetBrains Mono,monospace;color:var(--gold);margin-top:2px}
+.acc-id{font:10.5px JetBrains Mono,monospace;color:var(--dim);margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 9px;font:800 9.5px JetBrains Mono,monospace;background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.3)}
+.pill.match{background:rgba(75,216,208,.12);color:var(--cyan);border-color:rgba(75,216,208,.35)}
+.pill.warn{background:rgba(248,198,78,.12);color:var(--gold);border-color:var(--line2)}
+.pill.off{background:rgba(255,90,95,.13);color:var(--red);border-color:rgba(255,90,95,.35)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.acc-stats{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--dim);font-size:11px;margin:10px 0}
+.acc-stats b{color:var(--gold2);font-family:JetBrains Mono,monospace}
+.bar{height:5px;border-radius:99px;background:#1c1209;overflow:hidden}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--gold),var(--green));transition:width .35s ease}
+.acc-actions{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
+
+.logs{display:grid;gap:4px;max-height:660px;overflow:auto;padding-right:4px}
+.log{display:grid;grid-template-columns:58px 1fr;gap:8px;border-bottom:1px solid #2b1d0d;padding:7px 6px;font:11px/1.45 JetBrains Mono,monospace;transition:background .15s}
+.log:hover{background:rgba(248,198,78,.04)}
+.log time{font-size:10px;color:var(--muted)}
+.log.info{color:var(--dim)}.log.success{color:var(--green)}.log.warning{color:var(--gold)}.log.error{color:var(--red)}
+.empty{padding:30px 14px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+
+.overlay{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(5,4,2,.85);backdrop-filter:blur(8px);padding:16px}
+.overlay.show{display:grid;animation:fadeOverlay .2s ease}
+@keyframes fadeOverlay{from{opacity:0}to{opacity:1}}
+.dialog{width:min(420px,100%);padding:22px;border:1px solid var(--line2);border-radius:18px;background:linear-gradient(160deg,#211408,#100b07);animation:dialogPop .24s cubic-bezier(.22,1,.36,1)}
+@keyframes dialogPop{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.dialog h3{margin:0 0 14px;font-size:16px;color:var(--gold2);display:flex;align-items:center;gap:8px}
+.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:10.5px;color:var(--dim);font-weight:800;text-transform:uppercase}
+.field input{width:100%;border:1px solid #60431f;border-radius:10px;background:#090604;padding:10px 12px;color:var(--text);outline:none;transition:border-color .18s}
+.field input:focus{border-color:var(--gold)}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
+.toasts{position:fixed;right:16px;top:16px;z-index:40;display:grid;gap:8px}
+.toast{padding:11px 14px;border-radius:11px;background:#1c1209;border:1px solid var(--line2);color:var(--gold2);font-size:12px;font-weight:800;box-shadow:0 10px 24px rgba(0,0,0,.5);animation:toastIn .22s ease}
+@keyframes toastIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+
+@media(max-width:940px){.guild-analytics,.content{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.gi-nums{grid-template-columns:repeat(2,1fr)}.chart-kpis{grid-template-columns:1fr}}
+
+/* GX9 mobile viewport + natural page scrolling */
+html{
+  min-height:100%;
+  width:100%;
+  overflow-x:hidden;
+  scroll-behavior:smooth;
+  -webkit-text-size-adjust:100%;
+}
+body{
+  min-height:100vh;
+  min-height:100dvh;
+  width:100%;
+  max-width:100%;
+  overflow-x:hidden;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+}
+img,svg,video,canvas{max-width:100%}
+button,a{touch-action:manipulation}
+@media (max-width: 760px), (pointer:coarse){
+  html,body{overflow-x:hidden}
+  body{animation:none !important; transform:none !important}
+  .wrap,.shell,.container{width:100%;max-width:100%;min-width:0}
+  .scroll,.logs,.account-list,.guild-indexer-list{
+    max-height:none !important;
+    overflow:visible !important;
+    -webkit-overflow-scrolling:touch;
+  }
+  .topbar,.top,.tb-right,.actions{flex-wrap:wrap}
+  input,select,textarea{font-size:16px}
+}
+@supports(padding: max(0px)){
+  body{
+    padding-left:max(0px, env(safe-area-inset-left));
+    padding-right:max(0px, env(safe-area-inset-right));
+  }
+}
+
+</style>
+</head>
+<body>
+<div id="rex-cursor" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><img src="https://i.postimg.cc/4xQXKgGH/file-000000002c2881fabf38eb5455280413.png" alt="GX9 MODZ"></div>
+      <div>
+        <div class="brand-row"><h1>GX9 MODZ <span>GLORY INDEXER</span></h1><span class="live-pill"><i></i>LIVE</span></div>
+        <p>Live clan telemetry, weekly glory growth chart &amp; bot match indexer</p>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/dashboard"><i class="fa-solid fa-crown"></i>Royal Panel</a>
+      <button class="btn" id="pause-all"><i class="fa-solid fa-pause"></i>Pause all</button>
+      <button class="btn" id="refresh"><i class="fa-solid fa-rotate"></i><span id="refresh-label">Refresh</span></button>
+      <button class="btn primary" id="add-account"><i class="fa-solid fa-plus"></i>Add account</button>
+    </div>
+  </header>
+
+  <section class="grid">
+    <article class="stat"><div class="label">Online / Bots</div><div class="value" id="s-accounts">—</div><div class="hint" id="s-online-hint">Loading workers…</div></article>
+    <article class="stat"><div class="label">Matches Done</div><div class="value green" id="s-matches">—</div><div class="hint" id="s-started-hint">Started: 0</div></article>
+    <article class="stat"><div class="label">Active UDP Matches</div><div class="value cyan" id="s-active">—</div><div class="hint">Parallel slots running</div></article>
+    <article class="stat"><div class="label">Glory &amp; Weekly Gain</div><div class="value gold" id="s-exp">—</div><div class="hint" id="s-rate">Loading stats…</div></article>
+  </section>
+
+  <section class="guild-analytics">
+    <div class="panel gold-edge">
+      <div class="panel-head">
+        <h2><i class="fa-solid fa-trophy"></i>Guild Indexer (Name &amp; Guild ID)</h2>
+        <span style="font:700 10.5px JetBrains Mono,monospace;color:var(--dim)" id="g-count-lbl">0 Guilds</span>
+      </div>
+      <div class="guild-indexer-list" id="guild-indexer-list"><div class="empty">Waiting for active guild data…</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2><i class="fa-solid fa-chart-area"></i>Weekly Glory Growth Chart</h2>
+        <span style="font:700 10.5px JetBrains Mono,monospace;color:var(--green)">LIVE SYNC</span>
+      </div>
+      <div id="glory-chart-panel"><div class="empty">Collecting clan baseline &amp; weekly glory curve…</div></div>
+    </div>
+  </section>
+
+  <main class="content">
+    <section class="panel">
+      <div class="panel-head">
+        <h2><i class="fa-solid fa-robot"></i>Bot Accounts</h2>
+        <div class="filters">
+          <button class="ftab active" data-filter="all">All</button>
+          <button class="ftab" data-filter="match">In Match</button>
+          <button class="ftab" data-filter="search">Searching</button>
+          <button class="ftab" data-filter="paused">Paused</button>
+          <input class="search" id="search" placeholder="Search name / guild / UID">
+        </div>
+      </div>
+      <div class="account-list" id="accounts"><div class="empty">Loading account data…</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2><i class="fa-solid fa-terminal"></i>Live Activity Log</h2>
+        <button class="btn small" id="clear-logs">Clear</button>
+      </div>
+      <div class="logs" id="logs"><div class="empty">Loading activity…</div></div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="overlay">
+  <form class="dialog" id="account-form">
+    <h3><i class="fa-solid fa-user-plus" style="color:var(--gold)"></i>Add Bot Account</h3>
+    <div class="field"><label for="uid">Account UID</label><input id="uid" autocomplete="off" required></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="off" required></div>
+    <div class="dialog-actions"><button class="btn" type="button" id="cancel">Cancel</button><button class="btn primary" type="submit">Add Bot</button></div>
+  </form>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const LOGO_SRC = "https://i.postimg.cc/4xQXKgGH/file-000000002c28
